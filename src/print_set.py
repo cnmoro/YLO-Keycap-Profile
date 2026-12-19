@@ -1,0 +1,239 @@
+"""Pack the eight YLO meshes into an editable, three-plate Bambu Studio project."""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import uuid
+import xml.etree.ElementTree as ET
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import trimesh as tm
+
+from generate import DIST, ROOT, UNITS, label, mounts
+from layout import COUNTS
+
+PRINT = ROOT / "print"
+SAMPLE = PRINT / "YLO-1U-A1-mini-PLA.3mf"
+OUTPUT = PRINT / "YLO-ANSI60-A1-mini-PLA.3mf"
+NAMES = ("01 - 1U A (23)", "02 - 1U B (23)", "03 - Modifiers + Space (15)")
+# Bambu Studio arranges three 180 mm plates on a 2 x 2 grid with a 20% gap.
+ORIGINS = [(0, 0), (216, 0), (0, -216)]
+ONES = [(1,) * 4] * 5 + [(1,) * 3]
+WIDE = [
+    (1.25, 1.25, 1.25),
+    (1.25, 1.25, 1.25),
+    (6.25,),
+    (2.25, 2.75),
+    (2, 1.25, 2.25),
+    (1.5, 1.75, 1.5),
+]
+SETTINGS = "Metadata/project_settings.config"
+MODEL_CONFIG = "Metadata/model_settings.config"
+MODEL = "3D/3dmodel.model"
+
+
+def placement(meshes):
+    plates = []
+    for rows in (ONES, ONES, WIDE):
+        plate = []
+        for row, sizes in enumerate(rows):
+            widths = [float(meshes[u].extents[0]) for u in sizes]
+            gap = 23 if sizes[0] == 1 else 21
+            x = (180 - sum(widths) - gap * (len(sizes) - 1)) / 2
+            for u, width in zip(sizes, widths):
+                plate.append((u, x + width / 2, 20 + row * 28))
+                x += width + gap
+        plates.append(plate)
+    assert Counter(u for plate in plates for u, _, _ in plate) == COUNTS
+    for plate in plates:
+        boxes = []
+        for u, x, y in plate:
+            w, _, h = meshes[u].extents
+            # Conservative envelope around the entire upright key, including brim.
+            a, b = w / 2 + 8, h / 2 + 8
+            assert min(x - a, y - b, 180 - x - a, 180 - y - b) >= 8
+            boxes.append((x, y, a, b))
+        for (x, y, a, b), (X, Y, A, B) in combinations(boxes, 2):
+            assert max(abs(x - X) - a - A, abs(y - Y) - b - B) >= 4.9
+    return plates
+
+
+def meta(node, key, value):
+    ET.SubElement(node, "metadata", key=key, value=str(value))
+
+
+def mesh_xml(ident, mesh):
+    vertices = "".join(
+        f'<vertex x="{x:.9g}" y="{y:.9g}" z="{z:.9g}"/>\n' for x, y, z in mesh.vertices
+    )
+    triangles = "".join(
+        f'<triangle v1="{a}" v2="{b}" v3="{c}"/>\n' for a, b, c in mesh.faces
+    )
+    return (
+        f'<object id="{ident}" p:UUID="{uuid.uuid4()}" type="model">'
+        f"<mesh><vertices>{vertices}</vertices><triangles>{triangles}</triangles></mesh></object>"
+    )
+
+
+def source_project(template, dest):
+    meshes = {u: tm.load(DIST / f"{label(u)}.stl") for u in UNITS}
+    plates = placement(meshes)
+    config = ET.Element("config")
+    parts, ids = [], {}
+    number = 0
+    # Each plate needs its own first instance of every shared object. Bambu
+    # Studio can omit plates containing only linked copies from All Plates Stats.
+    groups = dict.fromkeys(
+        (i, u) for i, plate in enumerate(plates) for u, _, _ in plate
+    )
+    for plate_index, u in groups:
+        mesh = meshes[u]
+        components = []
+        items = [(mesh, "normal_part", label(u))]
+        for x in mounts(u):
+            box = tm.creation.box(extents=[5.72, 10.9, 7.4])
+            box.apply_translation([x, -3.05, 1.1])
+            items.append((box, "support_blocker", f"MX blocker {x:+g} mm"))
+        ids[plate_index, u] = number + len(items) + 1
+        node = ET.SubElement(config, "object", id=str(ids[plate_index, u]))
+        meta(node, "name", label(u))
+        meta(node, "extruder", 1)
+        for solid, kind, name in items:
+            number += 1
+            parts.append(mesh_xml(number, solid))
+            components.append(
+                f'<component objectid="{number}" p:UUID="{uuid.uuid4()}" '
+                'transform="1 0 0 0 1 0 0 0 1 0 0 0"/>'
+            )
+            part = ET.SubElement(node, "part", id=str(number), subtype=kind)
+            meta(part, "name", name)
+            meta(part, "matrix", "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1")
+            meta(part, "extruder", 1)
+        number += 1
+        parts.append(
+            f'<object id="{number}" type="model" p:UUID="{uuid.uuid4()}" '
+            f'name="{label(u)}"><components>{"".join(components)}</components></object>'
+        )
+    builds = []
+    counts = Counter()
+    for i, plate in enumerate(plates):
+        dx, dy = ORIGINS[i]
+        node = ET.SubElement(config, "plate")
+        meta(node, "plater_id", i + 1)
+        meta(node, "plater_name", NAMES[i])
+        meta(node, "locked", "false")
+        meta(node, "filament_map_mode", "Auto For Flush")
+        for u, x, y in plate:
+            # Rear edge on the bed, dish toward -Y, sockets toward +Y.
+            h = float(meshes[u].bounds[1, 2]) / 2
+            transform = f"-1 0 0 0 0 -1 0 -1 0 {x + dx:.7f} {y + dy + h:.7f} 9"
+            builds.append(
+                f'<item objectid="{ids[i, u]}" p:UUID="{uuid.uuid4()}" '
+                f'transform="{transform}" printable="1"/>'
+            )
+            inst = ET.SubElement(node, "model_instance")
+            meta(inst, "object_id", ids[i, u])
+            meta(inst, "instance_id", counts[i, u])
+            meta(inst, "identify_id", 500 + len(builds))
+            counts[i, u] += 1
+    with (
+        ZipFile(template) as base,
+        ZipFile(dest, "w", ZIP_DEFLATED, compresslevel=1) as out,
+    ):
+        with ZipFile(SAMPLE) as generic:
+            head = generic.read(MODEL).decode().split("<resources>")[0]
+        head = head.replace("CodeSculpt model", "YLO ANSI 60%")
+        model = (
+            head
+            + "<resources>"
+            + "".join(parts)
+            + "</resources>"
+            + f'<build p:UUID="{uuid.uuid4()}">'
+            + "".join(builds)
+            + "</build></model>"
+        )
+        out.writestr(MODEL, model)
+        out.writestr(
+            MODEL_CONFIG, ET.tostring(config, encoding="utf-8", xml_declaration=True)
+        )
+        out.writestr("[Content_Types].xml", base.read("[Content_Types].xml"))
+        out.writestr(SETTINGS, base.read(SETTINGS))
+        out.writestr(
+            "_rels/.rels",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel-1" '
+            'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+            "</Relationships>",
+        )
+
+
+def build(template, target, slicer):
+    # Let Bambu Studio serialize native components, preview images and plate mappings.
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        (work / "profiles").mkdir()
+        src, native = work / "YLO.3mf", work / "plates.3mf"
+        source_project(template, src)
+        subprocess.run(
+            [
+                str(slicer),
+                "--datadir",
+                str(work / "profiles"),
+                "--export-3mf",
+                str(native),
+                str(src),
+            ],
+            cwd=work,
+            check=True,
+        )
+        with ZipFile(native) as project, ZipFile(template) as sample:
+            config = ET.fromstring(project.read(MODEL_CONFIG))
+            assert [
+                len(p.findall("model_instance")) for p in config.findall("plate")
+            ] == [23, 23, 15]
+            original = json.loads(sample.read(SETTINGS))
+            assert original["printer_settings_id"] == "Bambu Lab A1 mini 0.4 nozzle"
+            assert original["print_sequence"] == "by layer"
+            assert original["brim_width"] == "8" and original["brim_object_gap"] == "0"
+            assert "brim_type" in original["different_settings_to_system"][0].split(";")
+            settings = json.loads(project.read(SETTINGS))
+            for key in (
+                "different_settings_to_system",
+                "filament_settings_id",
+                "curr_bed_type",
+                *original["different_settings_to_system"][0].split(";"),
+            ):
+                assert settings[key] == original[key], key
+            # Native exports can repeat the production UUID on instances of a shared mesh.
+            model = re.sub(
+                rb'(<item [^>]*?p:UUID=")[^"]+"',
+                lambda match: match[1] + str(uuid.uuid4()).encode() + b'"',
+                project.read(MODEL),
+            )
+            assert len(ET.fromstring(model).findall(".//{*}item")) == sum(
+                COUNTS.values()
+            )
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=5) as out:
+                for n in project.namelist():
+                    assert not n.endswith(".gcode")
+                    out.writestr(n, model if n == MODEL else project.read(n))
+    print(target)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--slicer", default=shutil.which("bambu-studio") or "bambu-studio")
+    ap.add_argument("--sample", type=Path, default=SAMPLE)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args()
+    if args.sample != SAMPLE and args.out is None:
+        ap.error("Use --out for a custom print profile.")
+    build(args.sample, args.out or OUTPUT, args.slicer)

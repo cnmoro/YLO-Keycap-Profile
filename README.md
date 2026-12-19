@@ -4,7 +4,7 @@ Low-profile, sculpted keycaps for **standard-height Cherry MX and compatible swi
 
 ![A complete 61-key ANSI keyboard rendered from the YLO STL files](docs/YLO-ANSI60.jpg)
 
-[Download the 1U print project](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/print/YLO-1U-A1-mini-PLA.3mf) · [Browse all eight STLs](stl/) · [Download the offline 3D viewer](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/docs/YLO.html) · [Get the complete ZIP](https://github.com/cnmoro/YLO-Keycap-Profile/archive/refs/heads/main.zip)
+[Download the 61-key 3MF](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/print/YLO-ANSI60-A1-mini-PLA.3mf) · [Download the 1U sample](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/print/YLO-1U-A1-mini-PLA.3mf) · [Browse all eight STLs](stl/) · [Download the offline 3D viewer](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/docs/YLO.html) · [Get the complete ZIP](https://github.com/cnmoro/YLO-Keycap-Profile/archive/refs/heads/main.zip)
 
 The **Y** traces the two rear shoulders and the rounded front of the key. **LO** stands for *low profile*. The outline takes inspiration from [TRIFL by rutomoda](https://geekhack.org/index.php?topic=119460.0). YLO uses original geometry throughout.
 
@@ -48,6 +48,19 @@ Bambu Studio estimated **1.53 g of PLA and about 44 minutes** for one key includ
 
 If the fit needs tuning, adjust `socket()` in [the generator](src/generate.py). Scaling the entire key changes the stabilizer spacing. For longer keys, check that bridges cross the short span, especially on the spacebar.
 
+## Print all 61 keys
+
+Open the [three-plate A1 mini project](print/YLO-ANSI60-A1-mini-PLA.3mf) in Bambu Studio as a project. It uses Generic PLA, textured PEI, a 0.4 mm nozzle and the same upright process as the sample. Select your filament and plate, keep **By layer** enabled and use **Slice all**. Print each plate separately. The 1U keys on plates 1 and 2 are independent groups.
+
+| Plate | Contents | Estimated PLA | Estimated time |
+|---|---|---:|---:|
+| 1 | 23 × 1U | 33.7 g | 10 h 03 min |
+| 2 | 23 × 1U | 33.7 g | 10 h 01 min |
+| 3 | 15 wider keys, including the 6.25U spacebar | 41.0 g | 10 h 14 min |
+| **Total** | **61 keys** | **108.4 g** | **30 h 18 min** |
+
+The spacebar sits near the center of plate 3. Each of the 61 switch sockets and 10 stabilizer sockets has a support blocker. In the Bambu Studio 2.9.1.70 slice, adjacent parts had at least 10.1 mm of clearance including brims and supports. The outermost keycap paths stayed more than 9 mm from the plate edges. Inspect the first layer again if you rearrange parts or switch profiles. The full set has been checked in the slicer and still needs a physical print test.
+
 ## Choose the sizes
 
 The set uses a 19.05 mm pitch, horizontal Enter, centered Caps Lock stem and centered 6.25U spacebar. All keys are 18 mm deep and 7.06 mm tall at the highest point. The center of the dish sits 5.62 mm above the base. Stabilizer spacing is measured center to center.
@@ -63,7 +76,7 @@ The set uses a 19.05 mm pitch, horizontal Enter, centered Caps Lock stem and cen
 | [2.75U](stl/YLO-2.75U.stl) | 1 | Right Shift | 51.34 mm | 23.80 mm |
 | [6.25U](stl/YLO-6.25U.stl) | 1 | Spacebar | 118.01 mm | 100.00 mm |
 
-The files in [stl/](stl/) use the installed orientation, with the dish facing up and the rounded front pointing toward −Y. The [print/](print/) folder contains the upright 1U sample.
+The files in [stl/](stl/) use the installed orientation, with the dish facing up and the rounded front pointing toward −Y. The [print/](print/) folder contains the upright 1U sample and the complete three-plate project.
 
 ## Inspect the fit and travel
 
@@ -72,7 +85,7 @@ Download [YLO.html](docs/YLO.html) and open it locally in a browser with WebGL 2
 Collision checks use the full meshes. The viewer displays simplified geometry and the recorded measurements. Minimum nominal clearance was **0.45 mm to the switch housing** and **1.05 mm between keys**. At the MX cross, the smallest gap was about **0.026 mm**. Print tolerances can easily change the fit.
 
 - [Validation method and limits, in Portuguese](docs/VALIDACAO.md) · [1,080 sampled positions](docs/motion.csv) · [Results and STL checksums](docs/verification.json)
-- [Baseline slicing results for all eight sizes](docs/slicing.csv) use a Bambu Lab A1, Bambu PLA Basic, a 0.4 mm nozzle and 0.08 mm layers. This separate test sliced the keys dish-up with supports disabled. Its estimate of about 88 g for the set excludes extra purges and waste. The upright 1U project has its own estimate above.
+- [Baseline slicing results for all eight sizes](docs/slicing.csv) use a Bambu Lab A1, Bambu PLA Basic, a 0.4 mm nozzle and 0.08 mm layers. This separate test sliced the keys dish-up with supports disabled. Its estimate of about 88 g for the set excludes extra purges and waste. The upright print projects have separate estimates above.
 
 Compatibility with Choc, MX Low Profile, shrouded stems and boards with protruding LEDs remains untested.
 
@@ -95,6 +108,7 @@ python src/bundle.py
 ```
 
 - Generate a single width with `python src/generate.py 1.5`. The generator writes the eight standard sizes to `stl/` when run without arguments. The upright print files are separate exports.
+- To rebuild the full print project from the STLs and the 1U profile, run `python src/print_set.py` with Bambu Studio on your PATH, or pass `--slicer` followed by the path to its executable.
 - The motion checks use the included STEP models. The first viewer build downloads Three.js 0.180.0 and verifies its SHA-256 checksum. The resulting HTML works offline.
 - With Bambu Studio installed, run `python src/slice_check.py` to reproduce the dish-up baseline. To reproduce the upright test, open the 3MF in Bambu Studio and slice the plate.
 - Render the keyboard image with `blender -b --factory-startup -P src/render.py -- 2400` using Blender 5.2. Temporary files go in `build/`.
