@@ -4,6 +4,8 @@ Low-profile, sculpted keycaps for **standard-height Cherry MX and compatible swi
 
 ![A complete 61-key ANSI keyboard rendered from the YLO STL files](docs/YLO-ANSI60.jpg)
 
+> **[CC BY-NC 4.0](#license)** · Personal printing is welcome. You may share and adapt YLO for noncommercial purposes with credit. Commercial sales of the files or printed keycaps are not permitted under this license.
+
 [Download the 61-key 3MF](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/print/YLO-ANSI60-A1-mini-PLA.3mf) · [Download the 1U sample](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/print/YLO-1U-A1-mini-PLA.3mf) · [Choose a size](#choose-the-sizes) · [Download the offline 3D viewer](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/docs/YLO.html) · [Get the complete ZIP](https://github.com/cnmoro/YLO-Keycap-Profile/archive/refs/heads/main.zip)
 
 The **Y** traces the two rear shoulders and the rounded front of the key. **LO** stands for *low profile*. The outline takes inspiration from [TRIFL by rutomoda](https://geekhack.org/index.php?topic=119460.0). YLO uses original geometry throughout.
@@ -132,6 +134,20 @@ python src/bundle.py
 - The motion checks use the included STEP models. The first viewer build downloads Three.js 0.180.0 and verifies its SHA-256 checksum. The resulting HTML works offline.
 - With Bambu Studio installed, run `python src/slice_check.py` to reproduce the dish-up baseline. To reproduce the upright test, open the 3MF in Bambu Studio and slice the plate.
 - Render the keyboard image with `blender -b --factory-startup -P src/render.py -- 2400` using Blender 5.2. Temporary files go in `build/`.
+
+## License
+
+© 2026 cnmoro. The original YLO designs, STL and 3MF files, source code, documentation and artwork are licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). See [LICENSE](LICENSE) for the full terms.
+
+- **Personal printing.** Download the files, adapt them and print keycaps for your own use.
+- **Noncommercial sharing.** You may share the originals and your adaptations. Credit cnmoro, link to the project and license, keep the supplied notices and indicate any changes.
+- **Commercial use.** The license does not authorize selling YLO files, adaptations or printed keycaps, including keycaps sold in kits or assembled keyboards. A print shop may not offer YLO keycaps for sale in its catalog under this license.
+
+When crediting a remix, you can use this example and replace the last sentence with a description of your changes.
+
+> [YLO Keycap Profile](https://github.com/cnmoro/YLO-Keycap-Profile) © 2026 cnmoro, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). I adjusted the socket clearance.
+
+Third-party components retain their own licenses. See [Credits](#credits) below.
 
 ## Credits
 
