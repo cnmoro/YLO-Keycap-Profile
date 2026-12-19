@@ -19,8 +19,9 @@ Start with the **rear edge on the build plate**. The dish stands vertically, fac
 *Two views of the same print. Orange highlights the support and brim paths from the slicer. The project uses one filament.*
 
 1. **Choose a file.** In Bambu Studio, open the [A1 mini PLA 3MF](print/YLO-1U-A1-mini-PLA.3mf) as a project to keep the orientation, print settings and MX support blocker. Select your filament and plate. For another slicer, use the [upright STL](print/YLO-1U-90.stl) at 100% scale in millimeters and add a support blocker over the cross-shaped opening yourself.
-2. **Slice and inspect the preview.** Keep the socket open through its full depth. Supports should reach the outside of the socket and the inside of the skirt. Check the thin walls near the ends of the cross, which narrow to about 0.51 mm. Keep the seam off the dish.
-3. **Check the fit.** Let the part cool, remove the brim and supports, then gently fit it to a switch. Stop if it binds. Check retention, full travel and return before printing more. Try a 2U key next to check your stabilizers.
+2. **Check bed adhesion before printing.** Under **Others → Bed adhesion**, check for **Outer brim only**, **8 mm** width and **0 mm** brim–object gap. Slice the plate and look for a continuous band touching the base on layer one. If you see **Auto** or the band is missing, recheck the process settings and slice again.
+3. **Inspect the supports.** Keep the socket open through its full depth. Supports should reach the outside of the socket and the inside of the skirt. Check the thin walls near the ends of the cross, which narrow to about 0.51 mm. Keep the seam off the dish.
+4. **Check the fit.** Let the part cool. The zero-gap brim may need trimming along the rear edge. Remove the supports, then gently fit the key to a switch. Stop if it binds. Check retention, full travel and return before printing more. Try a 2U key next to check your stabilizers.
 
 <details>
 <summary>Recreate the MX support blocker in another slicer</summary>
@@ -35,14 +36,15 @@ Keep the upright STL in its supplied orientation. Add a box as a **support block
 |---|---|
 | Printer and plate | Bambu Lab A1 mini, 0.4 mm nozzle, textured PEI |
 | Filament | Generic PLA |
-| Layer height | 0.16 mm first layer, 0.08 mm thereafter |
+| First layer | 0.20 mm high, 0.50 mm line width, 15 mm/s walls, 20 mm/s infill |
+| Remaining layers | 0.08 mm |
 | Walls | Arachne, 3 loops, 24 mm/s outer wall |
 | Seam | Back |
 | Supports | Normal (auto), Snug, 25° threshold, MX socket blocked |
 | Support interface | 3 top layers, 0.16 mm top Z distance, 0.32 mm XY clearance |
-| Adhesion | 5 mm outer brim |
+| Adhesion | Outer brim only, 8 mm width, 0 mm gap |
 
-Bambu Studio estimated **1.47–1.48 g of PLA and about 42 minutes** for one key including preparation. Reopening and slicing the project confirmed that the MX cavity and the central dish were clear of support paths. The project contains no sliced G-code. Physical fit, comfort and durability still need testing.
+Bambu Studio estimated **1.53 g of PLA and about 44 minutes** for one key including preparation. Reopening and slicing the project confirmed that the MX cavity and the central dish were clear of support paths. The project contains no sliced G-code. The revised brim still needs a physical adhesion test. Fit, comfort and durability also need testing.
 
 If the fit needs tuning, adjust `socket()` in [the generator](src/generate.py). Scaling the entire key changes the stabilizer spacing. For longer keys, check that bridges cross the short span, especially on the spacebar.
 
