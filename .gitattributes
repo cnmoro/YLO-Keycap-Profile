@@ -2,6 +2,8 @@
 *.stl binary
 *.stp binary
 *.jpg binary
+*.png binary
+*.3mf binary
 docs/YLO.html -diff linguist-generated=true
 docs/motion.csv linguist-generated=true
 docs/verification.json linguist-generated=true

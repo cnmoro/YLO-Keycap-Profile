@@ -1,67 +1,102 @@
 # YLO Keycap Profile
 
-**Keycaps de perfil baixo para Cherry MX · 60% ANSI · 61 teclas**
+Low-profile, sculpted keycaps for **standard-height Cherry MX and compatible switches**. Eight sizes cover a 61-key ANSI 60% keyboard. All five rows share the same blank profile.
 
-![As 61 teclas YLO em cinco fileiras, em uma renderização dos STLs](docs/YLO-ANSI60.jpg)
+![A complete 61-key ANSI keyboard rendered from the YLO STL files](docs/YLO-ANSI60.jpg)
 
-[Baixar o projeto em ZIP](https://github.com/cnmoro/YLO-Keycap-Profile/archive/refs/heads/main.zip) · [STLs individuais](stl/) · [Simulador 3D offline](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/docs/YLO.html) · [Validação](docs/VALIDACAO.md)
+[Download the 1U print project](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/print/YLO-1U-A1-mini-PLA.3mf) · [Browse all eight STLs](stl/) · [Download the offline 3D viewer](https://github.com/cnmoro/YLO-Keycap-Profile/raw/refs/heads/main/docs/YLO.html) · [Get the complete ZIP](https://github.com/cnmoro/YLO-Keycap-Profile/archive/refs/heads/main.zip)
 
-O **Y** sugere as três extremidades do contorno. **LO** vem de *low profile*. Os dois ombros traseiros e a frente arredondada envolvem uma concha contínua. A superfície central da tecla de 1U tem 12,3 mm de diâmetro útil, sem as arestas de um V sob o dedo. Por baixo, cada tubo se abre em uma transição circular até o teto, sem hastes radiais.
+The **Y** traces the two rear shoulders and the rounded front of the key. **LO** stands for *low profile*. The outline takes inspiration from [TRIFL by rutomoda](https://geekhack.org/index.php?topic=119460.0). YLO uses original geometry throughout.
 
-A inspiração para o contorno veio do [TRIFL de rutomoda](https://geekhack.org/index.php?topic=119460.0). A geometria do YLO é original. Todas as fileiras usam o mesmo perfil, sem legendas. A profundidade é de 18 mm, a altura máxima é de 7,06 mm e o centro fica a 5,62 mm da base. As teclas largas preservam as curvas das pontas e alongam o apoio central.
+The 1U key has a smooth, continuous dish with a central contact area 12.3 mm in diameter. The three points shape the rim, leaving the finger pad free of ridges. Underneath, each socket blends into the roof with a rounded transition and no radial ribs. Wider keys extend the center of the dish while preserving the curves at both ends.
 
-## Escolha as peças
+## Print a 1U test key
 
-A coluna de quantidade monta um teclado ANSI de 61 teclas com Enter horizontal, barra de espaço centralizada de 6.25U e passo de 19,05 mm.
+Start with the **rear edge on the build plate**. The dish stands vertically, facing the front of the printer. This puts the plate texture on the back of the key and keeps the finger surface clear of supports. Of the five angles tested from 70° to 90°, the upright position gave the largest first-layer contact area.
 
-| Arquivo STL | Quantidade | Uso | Largura | Distância entre estabilizadores |
+![Two views of one upright YLO keycap. The dish faces forward on the left. The rear view on the right shows supports around the open MX socket.](docs/YLO-1U-90.png)
+
+*Two views of the same print. Orange highlights the support and brim paths from the slicer. The project uses one filament.*
+
+1. **Choose a file.** In Bambu Studio, open the [A1 mini PLA 3MF](print/YLO-1U-A1-mini-PLA.3mf) as a project to keep the orientation, print settings and MX support blocker. Select your filament and plate. For another slicer, use the [upright STL](print/YLO-1U-90.stl) at 100% scale in millimeters and add a support blocker over the cross-shaped opening yourself.
+2. **Slice and inspect the preview.** Keep the socket open through its full depth. Supports should reach the outside of the socket and the inside of the skirt. Check the thin walls near the ends of the cross, which narrow to about 0.51 mm. Keep the seam off the dish.
+3. **Check the fit.** Let the part cool, remove the brim and supports, then gently fit it to a switch. Stop if it binds. Check retention, full travel and return before printing more. Try a 2U key next to check your stabilizers.
+
+<details>
+<summary>Recreate the MX support blocker in another slicer</summary>
+
+Keep the upright STL in its supplied orientation. Add a box as a **support blocker** measuring **5.72 × 7.40 × 10.90 mm** along X, Y and Z. Center it left to right, 2.43 mm toward the socket side (+Y) from the center of the key's bounding box. Place the box center 12.05 mm above the plate. It extends above the cross to keep support columns for the upper rim from growing inside the socket. Check the sliced paths after changing any support settings.
+
+</details>
+
+### Bambu Studio settings for the 1U sample
+
+| Setting | Value |
+|---|---|
+| Printer and plate | Bambu Lab A1 mini, 0.4 mm nozzle, textured PEI |
+| Filament | Generic PLA |
+| Layer height | 0.16 mm first layer, 0.08 mm thereafter |
+| Walls | Arachne, 3 loops, 24 mm/s outer wall |
+| Seam | Back |
+| Supports | Normal (auto), Snug, 25° threshold, MX socket blocked |
+| Support interface | 3 top layers, 0.16 mm top Z distance, 0.32 mm XY clearance |
+| Adhesion | 5 mm outer brim |
+
+Bambu Studio estimated **1.47–1.48 g of PLA and about 42 minutes** for one key including preparation. Reopening and slicing the project confirmed that the MX cavity and the central dish were clear of support paths. The project contains no sliced G-code. Physical fit, comfort and durability still need testing.
+
+If the fit needs tuning, adjust `socket()` in [the generator](src/generate.py). Scaling the entire key changes the stabilizer spacing. For longer keys, check that bridges cross the short span, especially on the spacebar.
+
+## Choose the sizes
+
+The set uses a 19.05 mm pitch, horizontal Enter, centered Caps Lock stem and centered 6.25U spacebar. All keys are 18 mm deep and 7.06 mm tall at the highest point. The center of the dish sits 5.62 mm above the base. Stabilizer spacing is measured center to center.
+
+| STL | Count | Position | Width | Stabilizer spacing |
 |---|---:|---|---:|---:|
-| [1U](stl/YLO-1U.stl) | 46 | Letras, números, Esc e pontuação | 18,00 mm | — |
-| [1.25U](stl/YLO-1.25U.stl) | 7 | Modificadores inferiores | 22,76 mm | — |
-| [1.5U](stl/YLO-1.5U.stl) | 2 | Tab e barra invertida | 27,53 mm | — |
-| [1.75U](stl/YLO-1.75U.stl) | 1 | Caps Lock centralizado | 32,29 mm | — |
-| [2U](stl/YLO-2U.stl) | 1 | Backspace | 37,05 mm | 23,80 mm |
-| [2.25U](stl/YLO-2.25U.stl) | 2 | Enter e Shift esquerdo | 41,81 mm | 23,80 mm |
-| [2.75U](stl/YLO-2.75U.stl) | 1 | Shift direito | 51,34 mm | 23,80 mm |
-| [6.25U](stl/YLO-6.25U.stl) | 1 | Espaço | 118,01 mm | 100,00 mm |
+| [1U](stl/YLO-1U.stl) | 46 | Letters, numbers, Esc and punctuation | 18.00 mm | — |
+| [1.25U](stl/YLO-1.25U.stl) | 7 | Bottom-row modifiers | 22.76 mm | — |
+| [1.5U](stl/YLO-1.5U.stl) | 2 | Tab and backslash | 27.53 mm | — |
+| [1.75U](stl/YLO-1.75U.stl) | 1 | Caps Lock | 32.29 mm | — |
+| [2U](stl/YLO-2U.stl) | 1 | Backspace | 37.05 mm | 23.80 mm |
+| [2.25U](stl/YLO-2.25U.stl) | 2 | Enter and left Shift | 41.81 mm | 23.80 mm |
+| [2.75U](stl/YLO-2.75U.stl) | 1 | Right Shift | 51.34 mm | 23.80 mm |
+| [6.25U](stl/YLO-6.25U.stl) | 1 | Spacebar | 118.01 mm | 100.00 mm |
 
-## Confira o movimento
+The files in [stl/](stl/) use the installed orientation, with the dish facing up and the rounded front pointing toward −Y. The [print/](print/) folder contains the upright 1U sample.
 
-Abra [YLO.html](docs/YLO.html) localmente em um navegador com WebGL 2. Selecione a largura e clique em **Simular ciclo completo** para ver a montagem, os 4 mm de curso e o retorno. Arraste o controle para examinar uma posição. **Corte** revela os encaixes. **61 teclas** destaca todas as posições da largura selecionada.
+## Inspect the fit and travel
 
-O teste de colisão usa as malhas completas. O visor usa versões simplificadas e mostra os resultados calculados. A folga nominal mínima foi de **0,45 mm até a carcaça** e **1,05 mm entre teclas**. A distância menor, cerca de **0,026 mm**, fica na própria cruz de montagem. Consulte o [método e os limites](docs/VALIDACAO.md) antes de imprimir.
+Download [YLO.html](docs/YLO.html) and open it locally in a browser with WebGL 2. The controls are in Portuguese. Choose a width and click **Simular ciclo completo** to watch insertion, 4 mm of travel and return. Drag the slider to inspect a position. **Corte** shows a cross section and **61 teclas** highlights every position of the selected width.
 
-## Imprima uma amostra
+Collision checks use the full meshes. The viewer displays simplified geometry and the recorded measurements. Minimum nominal clearance was **0.45 mm to the switch housing** and **1.05 mm between keys**. At the MX cross, the smallest gap was about **0.026 mm**. Print tolerances can easily change the fit.
 
-Comece com uma peça de 1U. Para conferir os estabilizadores, imprima também uma de 2U antes do conjunto. As peças foram fatiadas e simuladas digitalmente. A retenção na cruz, o conforto e o retorno ainda precisam de testes físicos.
+- [Validation method and limits, in Portuguese](docs/VALIDACAO.md) · [1,080 sampled positions](docs/motion.csv) · [Results and STL checksums](docs/verification.json)
+- [Baseline slicing results for all eight sizes](docs/slicing.csv) use a Bambu Lab A1, Bambu PLA Basic, a 0.4 mm nozzle and 0.08 mm layers. This separate test sliced the keys dish-up with supports disabled. Its estimate of about 88 g for the set excludes extra purges and waste. The upright 1U project has its own estimate above.
 
-- Importe o STL em milímetros, a 100%, com a concha para cima e as bocas dos encaixes na mesa. A frente arredondada aponta para −Y.
-- O teste usou PLA, bico de 0,4 mm, camada de 0,08 mm e suportes desligados. Veja o [resultado por peça](docs/slicing.csv). O consumo estimado para as 61 peças é de aproximadamente 88 g, antes de purgas e perdas adicionais.
-- Veja a prévia da primeira camada. A parede perto das pontas da cruz chega a cerca de 0,51 mm. Se o fatiador deixar uma abertura, experimente o gerador de paredes Arachne.
-- Confira as pontes internas, principalmente na barra de espaço. Elas devem cruzar o vão no sentido curto. Deixe a peça esfriar e encaixe sem forçar. Se necessário, ajuste a cavidade em `socket()` no gerador. Escalar a tecla inteira altera o espaçamento dos estabilizadores.
+Compatibility with Choc, MX Low Profile, shrouded stems and boards with protruding LEDs remains untested.
 
-O encaixe foi desenhado para switches MX de altura convencional. A compatibilidade com Choc, MX Low Profile, stems com moldura e placas com LEDs salientes não foi testada.
+## Rebuild the files
 
-## Reproduza os arquivos
-
-O gerador usa Python 3.12, Manifold e [CodeSculpt 0.7.0](https://github.com/AmChuri/codesculpt/releases/tag/v0.7.0) nativo no PATH. Com [uv](https://github.com/astral-sh/uv) e o ambiente virtual ativado, rode os comandos a partir da raiz.
+Install Python 3.12, [uv](https://github.com/astral-sh/uv) and the native [CodeSculpt 0.7.0 CLI](https://github.com/AmChuri/codesculpt/releases/tag/v0.7.0). Put `codesculpt` on your PATH. From the repository root, create the environment and install the dependencies, including Manifold.
 
 ```sh
 uv venv --python 3.12
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# Linux e macOS usam source .venv/bin/activate
 uv pip install -r requirements.txt
+```
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash, then run the following commands.
+
+```sh
 python src/generate.py
 python src/verify.py
 python -m unittest discover -s tests -v
 python src/bundle.py
 ```
 
-Para uma largura específica, use `python src/generate.py 1.5`. O teste de movimento usa os arquivos STEP incluídos no projeto. O primeiro empacotamento baixa Three.js 0.180.0 e confere o SHA-256. Depois disso, o HTML funciona offline.
+- Generate a single width with `python src/generate.py 1.5`. The generator writes the eight standard sizes to `stl/` when run without arguments. The upright print files are separate exports.
+- The motion checks use the included STEP models. The first viewer build downloads Three.js 0.180.0 and verifies its SHA-256 checksum. The resulting HTML works offline.
+- With Bambu Studio installed, run `python src/slice_check.py` to reproduce the dish-up baseline. To reproduce the upright test, open the 3MF in Bambu Studio and slice the plate.
+- Render the keyboard image with `blender -b --factory-startup -P src/render.py -- 2400` using Blender 5.2. Temporary files go in `build/`.
 
-Para reproduzir o fatiamento com Bambu Studio instalado, rode `python src/slice_check.py`. A imagem de capa foi gerada com `blender -b --factory-startup -P src/render.py -- 2400` no Blender 5.2. Os arquivos temporários ficam em `build/`.
+## Credits
 
-## Créditos
-
-Os modelos STEP de terceiros vêm de [KiSwitch](references/README.md) sob licença MIT. O visualizador incorpora Three.js sob licença MIT. Os avisos de terceiros estão preservados nos arquivos correspondentes.
+The [KiSwitch reference models](references/README.md) and the Three.js viewer library are distributed under their respective MIT licenses. The repository and the offline viewer retain the third-party notices.
