@@ -28,6 +28,7 @@ class PrintProject(unittest.TestCase):
             "support_style": "snug",
             "support_threshold_angle": "25",
             "wall_generator": "arachne",
+            "min_bead_width": "70%",
             "seam_position": "back",
         }
         for name, value in expected.items():

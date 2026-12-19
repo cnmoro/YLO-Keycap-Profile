@@ -1,5 +1,7 @@
 """One-layer U-shaped frame for rear-edge-down YLO prints. All dimensions in mm."""
 
+from math import ceil
+
 import trimesh as tm
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
@@ -22,7 +24,10 @@ REAR_DOWN = [
 def tab_positions(u):
     # Keep each outside tab 4 mm in from its end, even on the spacebar.
     d = 5 + (u - 1) * PITCH / 2
-    return (-d, 0, d)
+    # Preserve the tested 1U. On longer keys use at least four tabs,
+    # spaced evenly with at most 8 mm between neighboring centers.
+    intervals = 2 if u == 1 else max(3, ceil(2 * d / 8))
+    return tuple(d * (2 * i - intervals) / intervals for i in range(intervals + 1))
 
 
 def tab(x):

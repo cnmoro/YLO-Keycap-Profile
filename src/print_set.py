@@ -1,4 +1,4 @@
-"""Build Bambu Studio projects for upright YLO keys with three-tab breakaway bases."""
+"""Build Bambu Studio projects for upright YLO keys with variable-tab breakaway bases."""
 
 import argparse
 import json
@@ -81,6 +81,17 @@ def mesh_xml(ident, mesh):
         f'<object id="{ident}" p:UUID="{uuid.uuid4()}" type="model">'
         f"<mesh><vertices>{vertices}</vertices><triangles>{triangles}</triangles></mesh></object>"
     )
+
+
+def print_settings(template):
+    settings = json.loads(template.read(SETTINGS))
+    # Use two narrower, continuous paths around the thin outer ends of
+    # the MX cross. Do not resize the socket or move the seam off the skirt.
+    overrides = {"brim_type": "no_brim", "brim_width": "0", "min_bead_width": "70%"}
+    settings.update(overrides)
+    modified = settings["different_settings_to_system"]
+    modified[0] = ";".join(sorted(set(modified[0].split(";")) | overrides.keys()))
+    return settings
 
 
 def source_project(template, dest, meshes, single=None):
@@ -170,8 +181,7 @@ def source_project(template, dest, meshes, single=None):
             MODEL_CONFIG, ET.tostring(config, encoding="utf-8", xml_declaration=True)
         )
         out.writestr("[Content_Types].xml", base.read("[Content_Types].xml"))
-        settings = json.loads(base.read(SETTINGS))
-        settings.update(brim_type="no_brim", brim_width="0")
+        settings = print_settings(base)
         out.writestr(SETTINGS, json.dumps(settings))
         out.writestr(
             "_rels/.rels",
@@ -208,10 +218,10 @@ def build(template, target, slicer, meshes, single=None):
             assert [
                 len(p.findall("model_instance")) for p in config.findall("plate")
             ] == ([23, 23, 15] if single is None else [1])
-            original = json.loads(sample.read(SETTINGS))
+            original = print_settings(sample)
             assert original["printer_settings_id"] == "Bambu Lab A1 mini 0.4 nozzle"
             assert original["print_sequence"] == "by layer"
-            original.update(brim_type="no_brim", brim_width="0")
+            assert original["wall_generator"] == "arachne"
             assert original["initial_layer_print_height"] == "0.2"
             assert "brim_type" in original["different_settings_to_system"][0].split(";")
             settings = json.loads(project.read(SETTINGS))

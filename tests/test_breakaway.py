@@ -36,13 +36,14 @@ class Breakaway(unittest.TestCase):
                     atol=1e-5,
                 )
 
-                # A vertical cut through the necks crosses the two sides and three tabs.
+                # A vertical cut through the necks also crosses both frame sides.
                 section = part.section([0, 1, 0], [0, 3.78, 0])
-                self.assertEqual(len(section.discrete), 5)
+                count = dict(zip(UNITS, [3, 4, 4, 5, 5, 6, 7, 15], strict=True))[u]
+                centers = np.linspace(4 - half, half - 4, count)
+                self.assertLessEqual(np.diff(centers).max(), 8)
+                self.assertEqual(len(section.discrete), count + 2)
                 cuts = sorted(section.discrete, key=lambda p: p[:, 0].min())
-                for path, center in zip(
-                    cuts[1:4], [4 - half, 0, half - 4], strict=True
-                ):
+                for path, center in zip(cuts[1:-1], centers, strict=True):
                     lo, hi = path.min(axis=0), path.max(axis=0)
                     np.testing.assert_allclose(
                         [lo[0], hi[0]], [center - 0.43, center + 0.43], atol=1e-5
