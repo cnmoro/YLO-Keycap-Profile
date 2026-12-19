@@ -17,8 +17,8 @@ class PrintProject(unittest.TestCase):
         # The first entry lists overrides to the printer's stock process profile.
         overrides = set(config["different_settings_to_system"][0].split(";"))
         expected = {
-            "brim_type": "outer_only",
-            "brim_width": "8",
+            "brim_type": "no_brim",
+            "brim_width": "0",
             "brim_object_gap": "0",
             "initial_layer_print_height": "0.2",
             "initial_layer_speed": ["15"],

@@ -1,4 +1,4 @@
-"""Pack the eight YLO meshes into an editable, three-plate Bambu Studio project."""
+"""Build Bambu Studio projects for upright YLO keys with three-tab breakaway bases."""
 
 import argparse
 import json
@@ -13,12 +13,13 @@ from itertools import combinations
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+import numpy as np
 import trimesh as tm
 
-from generate import DIST, ROOT, UNITS, label, mounts
+from breakaway import HALF_HEIGHT, PRINT, REAR_DOWN, upright
+from generate import UNITS, label, mounts
 from layout import COUNTS
 
-PRINT = ROOT / "print"
 SAMPLE = PRINT / "YLO-1U-A1-mini-PLA.3mf"
 OUTPUT = PRINT / "YLO-ANSI60-A1-mini-PLA.3mf"
 NAMES = ("01 - 1U A (23)", "02 - 1U B (23)", "03 - Modifiers + Space (15)")
@@ -39,28 +40,29 @@ MODEL = "3D/3dmodel.model"
 
 
 def placement(meshes):
+    # The frame spans Y = -4.7 to +10.5 relative to the upright key center.
     plates = []
     for rows in (ONES, ONES, WIDE):
         plate = []
         for row, sizes in enumerate(rows):
             widths = [float(meshes[u].extents[0]) for u in sizes]
-            gap = 23 if sizes[0] == 1 else 21
+            gap = 12.8 if sizes[0] == 1 else 10.5
             x = (180 - sum(widths) - gap * (len(sizes) - 1)) / 2
             for u, width in zip(sizes, widths):
-                plate.append((u, x + width / 2, 20 + row * 28))
+                plate.append((u, x + width / 2, 17.1 + row * 28))
                 x += width + gap
         plates.append(plate)
     assert Counter(u for plate in plates for u, _, _ in plate) == COUNTS
     for plate in plates:
         boxes = []
         for u, x, y in plate:
-            w, _, h = meshes[u].extents
-            # Conservative envelope around the entire upright key, including brim.
-            a, b = w / 2 + 8, h / 2 + 8
+            w, h, _ = meshes[u].extents
+            y += 2.9
+            a, b = w / 2, h / 2
             assert min(x - a, y - b, 180 - x - a, 180 - y - b) >= 8
             boxes.append((x, y, a, b))
         for (x, y, a, b), (X, Y, A, B) in combinations(boxes, 2):
-            assert max(abs(x - X) - a - A, abs(y - Y) - b - B) >= 4.9
+            assert max(abs(x - X) - a - A, abs(y - Y) - b - B) >= 10.49
     return plates
 
 
@@ -81,9 +83,9 @@ def mesh_xml(ident, mesh):
     )
 
 
-def source_project(template, dest):
-    meshes = {u: tm.load(DIST / f"{label(u)}.stl") for u in UNITS}
-    plates = placement(meshes)
+def source_project(template, dest, meshes, single=None):
+    plates = placement(meshes) if single is None else [[(single, 90, 87.1)]]
+    title = "YLO ANSI 60%" if single is None else label(single)
     config = ET.Element("config")
     parts, ids = [], {}
     number = 0
@@ -93,7 +95,8 @@ def source_project(template, dest):
         (i, u) for i, plate in enumerate(plates) for u, _, _ in plate
     )
     for plate_index, u in groups:
-        mesh = meshes[u]
+        # Position blockers in the original MX coordinate system.
+        mesh = meshes[u].copy().apply_transform(np.linalg.inv(REAR_DOWN))
         components = []
         items = [(mesh, "normal_part", label(u))]
         for x in mounts(u):
@@ -126,12 +129,12 @@ def source_project(template, dest):
         dx, dy = ORIGINS[i]
         node = ET.SubElement(config, "plate")
         meta(node, "plater_id", i + 1)
-        meta(node, "plater_name", NAMES[i])
+        meta(node, "plater_name", NAMES[i] if single is None else title)
         meta(node, "locked", "false")
         meta(node, "filament_map_mode", "Auto For Flush")
         for u, x, y in plate:
             # Rear edge on the bed, dish toward -Y, sockets toward +Y.
-            h = float(meshes[u].bounds[1, 2]) / 2
+            h = HALF_HEIGHT
             transform = f"-1 0 0 0 0 -1 0 -1 0 {x + dx:.7f} {y + dy + h:.7f} 9"
             builds.append(
                 f'<item objectid="{ids[i, u]}" p:UUID="{uuid.uuid4()}" '
@@ -148,7 +151,11 @@ def source_project(template, dest):
     ):
         with ZipFile(SAMPLE) as generic:
             head = generic.read(MODEL).decode().split("<resources>")[0]
-        head = head.replace("CodeSculpt model", "YLO ANSI 60%")
+        head = re.sub(
+            r'<metadata name="Title">.*?</metadata>',
+            f'<metadata name="Title">{title}</metadata>',
+            head,
+        )
         model = (
             head
             + "<resources>"
@@ -163,7 +170,9 @@ def source_project(template, dest):
             MODEL_CONFIG, ET.tostring(config, encoding="utf-8", xml_declaration=True)
         )
         out.writestr("[Content_Types].xml", base.read("[Content_Types].xml"))
-        out.writestr(SETTINGS, base.read(SETTINGS))
+        settings = json.loads(base.read(SETTINGS))
+        settings.update(brim_type="no_brim", brim_width="0")
+        out.writestr(SETTINGS, json.dumps(settings))
         out.writestr(
             "_rels/.rels",
             '<?xml version="1.0" encoding="UTF-8"?>'
@@ -174,13 +183,13 @@ def source_project(template, dest):
         )
 
 
-def build(template, target, slicer):
+def build(template, target, slicer, meshes, single=None):
     # Let Bambu Studio serialize native components, preview images and plate mappings.
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         (work / "profiles").mkdir()
         src, native = work / "YLO.3mf", work / "plates.3mf"
-        source_project(template, src)
+        source_project(template, src, meshes, single)
         subprocess.run(
             [
                 str(slicer),
@@ -191,17 +200,19 @@ def build(template, target, slicer):
                 str(src),
             ],
             cwd=work,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             check=True,
         )
         with ZipFile(native) as project, ZipFile(template) as sample:
             config = ET.fromstring(project.read(MODEL_CONFIG))
             assert [
                 len(p.findall("model_instance")) for p in config.findall("plate")
-            ] == [23, 23, 15]
+            ] == ([23, 23, 15] if single is None else [1])
             original = json.loads(sample.read(SETTINGS))
             assert original["printer_settings_id"] == "Bambu Lab A1 mini 0.4 nozzle"
             assert original["print_sequence"] == "by layer"
-            assert original["brim_width"] == "8" and original["brim_object_gap"] == "0"
+            original.update(brim_type="no_brim", brim_width="0")
+            assert original["initial_layer_print_height"] == "0.2"
             assert "brim_type" in original["different_settings_to_system"][0].split(";")
             settings = json.loads(project.read(SETTINGS))
             for key in (
@@ -217,15 +228,15 @@ def build(template, target, slicer):
                 lambda match: match[1] + str(uuid.uuid4()).encode() + b'"',
                 project.read(MODEL),
             )
-            assert len(ET.fromstring(model).findall(".//{*}item")) == sum(
-                COUNTS.values()
+            assert len(ET.fromstring(model).findall(".//{*}item")) == (
+                sum(COUNTS.values()) if single is None else 1
             )
             target.parent.mkdir(parents=True, exist_ok=True)
             with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=5) as out:
                 for n in project.namelist():
                     assert not n.endswith(".gcode")
                     out.writestr(n, model if n == MODEL else project.read(n))
-    print(target)
+    print(target, flush=True)
 
 
 if __name__ == "__main__":
@@ -233,7 +244,20 @@ if __name__ == "__main__":
     ap.add_argument("--slicer", default=shutil.which("bambu-studio") or "bambu-studio")
     ap.add_argument("--sample", type=Path, default=SAMPLE)
     ap.add_argument("--out", type=Path)
+    ap.add_argument(
+        "--singles",
+        action="store_true",
+        help="Also save a separate project for each size beside the set.",
+    )
     args = ap.parse_args()
     if args.sample != SAMPLE and args.out is None:
         ap.error("Use --out for a custom print profile.")
-    build(args.sample, args.out or OUTPUT, args.slicer)
+    target = args.out or OUTPUT
+    if args.singles and "YLO-ANSI60" not in target.name:
+        ap.error("With --singles the output filename must contain YLO-ANSI60.")
+    meshes = {u: upright(u) for u in UNITS}
+    build(args.sample, target, args.slicer, meshes)
+    if args.singles:
+        for u in UNITS:
+            path = target.with_name(target.name.replace("YLO-ANSI60", label(u)))
+            build(args.sample, path, args.slicer, meshes, u)

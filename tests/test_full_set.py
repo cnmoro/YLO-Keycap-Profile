@@ -88,16 +88,17 @@ class FullSet(unittest.TestCase):
                 pose = locations.pop((k, int(data["instance_id"])))
                 self.assertEqual(pose[:9], [-1, 0, 0, 0, 0, -1, 0, -1, 0])
                 self.assertAlmostEqual(pose[11], 9)
-                # The Y origin is at the edge of the skirt. Include all 8 mm of brim.
+                # Center the U-frame on its true footprint, offset from the key.
                 x, y = pose[9] - ox, pose[10] - oy
-                half = (19.05 * widths[k] - 1.05) / 2 + 8
-                box = (x - half, y - 7.061 - 8, x + half, y + 8)
+                half = (19.05 * widths[k] - 1.05) / 2 + 5
+                y -= 3.53034
+                box = (x - half, y - 4.7, x + half, y + 10.5)
                 self.assertGreaterEqual(
                     min(box[0], box[1], 180 - box[2], 180 - box[3]), 8
                 )
                 boxes.append(box)
             for a, b in combinations(boxes, 2):
                 self.assertGreaterEqual(
-                    max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]), 4.9
+                    max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]), 10.49
                 )
         self.assertFalse(locations)
