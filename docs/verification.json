@@ -1,0 +1,184 @@
+{
+  "assembly_positions": 94,
+  "travel_positions": 41,
+  "travel_mm": 4.0,
+  "adjacent_mm": 1.05,
+  "keys": [
+    {
+      "name": "YLO-1U",
+      "u": 1,
+      "count": 46,
+      "size_mm": [
+        18.0,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0
+      ],
+      "volume_mm3": 967.71,
+      "faces": 69494,
+      "sha256": "3f2fcb893c0b95756d629c520b713186a02075d7f3b7ddc6092fceed7daeb73b",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": null,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": null,
+      "wire_mm": null
+    },
+    {
+      "name": "YLO-1.25U",
+      "u": 1.25,
+      "count": 7,
+      "size_mm": [
+        22.7625,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0
+      ],
+      "volume_mm3": 1160.99,
+      "faces": 69450,
+      "sha256": "33efe8e39d832670362197d5e1d2ec4a41f28649efec152b8dbdbd2d3efa139c",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": null,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": null,
+      "wire_mm": null
+    },
+    {
+      "name": "YLO-1.5U",
+      "u": 1.5,
+      "count": 2,
+      "size_mm": [
+        27.525,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0
+      ],
+      "volume_mm3": 1354.27,
+      "faces": 69408,
+      "sha256": "03949e93c4e720acfe96edf506dfa0c0a355c10a6ab590de865c9df55eb7cb92",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": null,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": null,
+      "wire_mm": null
+    },
+    {
+      "name": "YLO-1.75U",
+      "u": 1.75,
+      "count": 1,
+      "size_mm": [
+        32.2875,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0
+      ],
+      "volume_mm3": 1547.55,
+      "faces": 69344,
+      "sha256": "e3f429cf2e1f06e0fe36a206f911858096760f88838950138c5f523442a940d8",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": null,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": null,
+      "wire_mm": null
+    },
+    {
+      "name": "YLO-2U",
+      "u": 2,
+      "count": 1,
+      "size_mm": [
+        37.05,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0,
+        -11.9,
+        11.9
+      ],
+      "volume_mm3": 1878.06,
+      "faces": 75780,
+      "sha256": "07f51a2ea7983ab4eb4ecb9a3bde140ddf83f874730db4b7769e6068035b5f3a",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": 0.025755,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": 0.5,
+      "wire_mm": 3.125242
+    },
+    {
+      "name": "YLO-2.25U",
+      "u": 2.25,
+      "count": 2,
+      "size_mm": [
+        41.8125,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0,
+        -11.9,
+        11.9
+      ],
+      "volume_mm3": 2071.34,
+      "faces": 75702,
+      "sha256": "4404f68dbe14e4fab8b4b713dce3eb9329aeb520200acb366c3cd3b3b03512d5",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": 0.025755,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": 0.5,
+      "wire_mm": 3.125242
+    },
+    {
+      "name": "YLO-2.75U",
+      "u": 2.75,
+      "count": 1,
+      "size_mm": [
+        51.3375,
+        18.0,
+        7.0607
+      ],
+      "mount_x_mm": [
+        0,
+        -11.9,
+        11.9
+      ],
+      "volume_mm3": 2457.9,
+      "faces": 75608,
+      "sha256": "67c214640bea323bf5456c3d2921c862738981693d4f00df6b55e945be15f627",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": 0.025755,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": 0.5,
+      "wire_mm": 3.125242
+    },
+    {
+      "name": "YLO-6.25U",
+      "u": 6.25,
+      "count": 1,
+      "size_mm": [
+        118.0125,
+        18.0,
+        7.0608
+      ],
+      "mount_x_mm": [
+        0,
+        -50,
+        50
+      ],
+      "volume_mm3": 5163.91,
+      "faces": 133308,
+      "sha256": "6568ad340f0e51bbce05fe82cdb8eead165687afefd2d2f425d9df017de29e80",
+      "insertion_mm": 0.025755,
+      "stab_insertion_mm": 0.025755,
+      "mx_body_mm": 0.45,
+      "stab_body_mm": 0.5,
+      "wire_mm": 3.125699
+    }
+  ]
+}

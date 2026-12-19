@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YLO · Simulador MX</title>
+<!-- __CREDITS__ -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#172d31;font:15px/1.4 "Segoe UI",Arial,sans-serif;--ink:#16363b;--teal:#006b71;--edge:#ced9d6}button,input,a{font:inherit}button,a{color:inherit;cursor:pointer}button{background:transparent;border:1px solid var(--edge);border-radius:8px;padding:10px 13px;font-weight:600;font-size:14px}button:hover{background:#deebe8}button[aria-pressed=true],button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #f38e56;outline-offset:3px}
+body{display:flex;flex-direction:column;min-height:100dvh}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:17px 4.2%;background:#fff;border-bottom:1px solid var(--edge)}
+nav{justify-content:start;gap:19px}.logo{font:900 30px/1 Arial;letter-spacing:-2px;display:flex;align-items:center;gap:10px}.logo svg{width:32px}
+.tag{font:600 11px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.4px;color:#47686b}
+nav .tag{border-left:1px solid var(--edge);padding:5px 0 5px 19px}
+header a{font-size:14px;text-decoration:none;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,30%,445px);flex:1}
+#stage{position:relative;min-height:490px;overflow:hidden;background:radial-gradient(ellipse at 48% 43%,#f7f9f5 0,#e7edeb 64%,#dce4e2 100%)}
+canvas{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#tools,#guide,#status{position:absolute;display:flex;align-items:center;gap:7px;left:4.5%}
+#tools{top:26px;flex-wrap:wrap}#tools button{background:#fff9;border-color:#bacbc8;padding:8px 13px;font-size:13px}
+#tools button[aria-pressed=true]{color:white;background:#17656b;border-color:#17656b}
+#guide{bottom:25px;color:#506d70;font-size:13px;pointer-events:none}
+#status{top:50%;width:90%;justify-content:center;text-align:center;pointer-events:none}
+aside{padding:clamp(22px,3vw,46px);background:#fff;border-left:1px solid var(--edge);display:flex;justify-content:center;flex-direction:column;gap:21px}
+h1{font-size:34px;letter-spacing:-1.6px;line-height:1.15;margin:3px 0 6px}
+#size{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#size button{padding:10px 3px;font-variant-numeric:tabular-nums}
+small{color:#53686c;font-size:13px}hr{border:0;border-bottom:1px solid #dfE5E4;width:100%;margin:0}
+#measure{font:600 23px/1.2 Consolas,monospace;letter-spacing:-1px;color:var(--teal)}
+input{width:100%;margin:18px 0 1px;accent-color:var(--teal);cursor:pointer}.marks{font-size:11px;color:#60767a}
+#actions{display:flex;gap:7px}#actions button{flex:1;padding:11px 6px}
+#cycle{color:var(--teal);margin-top:6px;border:none;width:100%;font-size:14px}
+#metrics{background:#eff5f2;border-radius:12px;padding:17px;font-size:13px}#metrics .row{margin-top:10px}
+#metrics b{font:600 14px Consolas,monospace}#metrics .tag{color:#13676d}
+footer{padding:12px 4.2%;border-top:1px solid var(--edge);font-size:12px;color:#5a7275;flex-wrap:wrap}
+#stl{color:var(--teal);font-size:14px;font-weight:600;text-align:center}
+@media(max-width:800px){main{display:block}#stage{height:45dvh;min-height:325px}#tools{top:13px}#guide{bottom:12px;font-size:11px}header{padding:14px 16px}nav .tag{display:none}aside{gap:15px;border-left:none}h1{font-size:26px}footer{gap:4px}}
+</style>
+</head>
+<body>
+<header><nav><span class="logo"><svg viewBox="0 0 34 34" fill="none"><path d="M4 4Q17 1 30 4Q34 5 31 12L21 29Q17 35 13 29L3 12Q0 5 4 4Z" fill="#006970"/><path d="m9 9 8 7 8-7m-8 7v9" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>YLO</span><span class="tag">Perfil baixo · ANSI 60%</span></nav><a href="https://github.com/cnmoro/YLO-Keycap-Profile" target="_blank" rel="noopener">GitHub ↗</a></header>
+<main>
+<section id="stage"><canvas aria-label="Modelo 3D interativo da tecla, do switch e dos estabilizadores"></canvas>
+<div id="tools"><button id="cut" aria-pressed="false">Corte</button><button id="front">Frente</button><button id="reset">Perspectiva</button><button id="all" aria-pressed="false">61 teclas</button></div>
+<div id="guide">Arraste para girar &nbsp; · &nbsp; Use a roda para aproximar</div><div id="status">Preparando o modelo…</div>
+</section>
+<aside>
+<section><div class="tag">Cherry MX &nbsp; / &nbsp; 4 mm</div><h1 id="title">YLO</h1><small id="dims"></small></section>
+<div id="size" aria-label="Largura da tecla"></div><hr>
+<section><div class="row"><strong id="phase">Encaixe</strong><span id="measure"></span></div>
+<input type="range" min="-8" max="4" step=".01" value="-7.75" id="travel" aria-label="Movimento vertical em milímetros">
+<div class="row marks"><span>Separada</span><span style="padding-left:24%">Repouso</span><span>Fundo</span></div></section>
+<section><div id="actions"><button id="seat">Encaixar</button><button class="primary" id="press">Pressionar</button></div><button id="cycle">▷ &nbsp; Simular ciclo completo</button></section>
+<div id="metrics"><div class="tag">Folgas no CAD</div><div class="row"><span>Carcaça (amostra próxima)</span><b id="live"></b></div><div class="row"><span>Mínima no curso</span><b id="housing"></b></div><div class="row"><span>Folga na cruz MX</span><b id="slot"></b></div><div class="row" id="stabs"><span>Entre estabilizadores</span><b id="span"></b></div></div>
+<a id="stl" href="#">Abrir STL ↗</a></aside></main>
+<footer><span>Simulação rígida. Folgas nominais, sem deformação ou tolerâncias de impressão.</span><span>CAD · KiSwitch &nbsp; / &nbsp; Visualização · Three.js</span></footer>
+<script type="module">
+const $=id=>document.getElementById(id);
+const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const url=src=>URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+try {
+const stream=new Blob([unpack('__PACK__')]).stream().pipeThrough(new DecompressionStream('deflate'));
+const pack=await new Response(stream).json();
+const T=await import(url(pack.module.replaceAll('./three.core.min.js',url(pack.core))));
+const stage=$('stage'),canvas=document.querySelector('canvas');
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.localClippingEnabled=true;
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-19,19,19,-19,.01,1400);
+camera.up.set(0,0,1);
+const clip=new T.Plane(new T.Vector3(0,1,0),-.012);
+const light=(col,p,x,y,z)=>{const l=new T.DirectionalLight(col,p);l.position.set(x,y,z);scene.add(l)};
+scene.add(new T.HemisphereLight(0xffffff,0x969fb1,1.65));
+light(0xffeed8,2.15,-15,-20,27);light(0xcaf3ff,1.8,10,16,14);light(0xffffff,.65,20,-7,1);
+const geo={},materials={};
+function part(key,color,section=false){
+ if(!geo[key]){
+   const [vertices,faces]=pack.meshes[key];
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(unpack(vertices).buffer),v=>v/400),3));
+   g.setIndex(new T.BufferAttribute(new Uint16Array(unpack(faces).buffer),1));g.computeVertexNormals();geo[key]=g;
+ }
+ const id=color+':'+section;
+ if(!materials[id])materials[id]=new T.MeshStandardMaterial({color,roughness:.43,metalness:color==0xcd9859?.55:.04,side:T.DoubleSide,clippingPlanes:section?[clip]:[]});
+ const m=new T.Mesh(geo[key],materials[id]);group.add(m);return m;
+}
+const group=new T.Group();scene.add(group);
+let model=pack.keys[0],cut=false,all=false,tilt=.37,yaw=.47,zoom=1,pos=-7.75,anim=0,wire,bar,stem,jacket,cap,followers=[];
+const values=['Alfanuméricas','Modificadores','Tab e barra invertida','Caps Lock','Backspace','Enter e Shift esquerdo','Shift direito','Espaço'];
+const fmt=(x,n=2)=>x.toFixed(n).replace('.',',');
+const btn=(id,v)=>$(id).setAttribute('aria-pressed',String(v));
+function home(){tilt=all?1.13:.37;yaw=all?.095:.47;zoom=1;draw()}
+function build(){
+ group.clear();followers=[];wire=bar=cap=stem=jacket=null;
+ btn('cut',cut);btn('all',all);
+ const k=model.u<2?0:model.u<3?2:3;
+ if(all){
+   for(const [u,x,y] of pack.layout){
+    const hit=u===model.u;
+    const key=part('YLO-'+u+'U',hit?0x007e84:0xe3ded2);
+    key.position.set(x,y,11.75);if(hit)followers.push(key);
+   }
+ } else {
+   cap=part(model.name+(cut?'cut':''),0x087e85);
+   for(const j of [0,1,2,3,4,6]){
+     const m=part('0/'+j,[0x313d4b,0x526477,0xe55634,0xcd9859,0xcd9859,0x000000,0x9aabb0][j],cut);
+     if(j===2)stem=m;if(j===6)jacket=m;
+   }
+   if(k){
+     for(let j=0;j<5;j++){
+       const m=part(k+'/'+j,[0xcd9859,0xdb6439,0x455965,0xdb6439,0x455965][j],cut);
+       if(j===0){wire=m;bar=pack.hardware[k]}
+       if(j===1||j===3)followers.push(m);
+     }
+   }
+ }
+ $('title').textContent=model.u+'U · '+model.count+(model.count===1?' tecla':' teclas');
+ $('dims').textContent=values[pack.keys.indexOf(model)]+' · '+fmt(model.size_mm[0])+' × 18 mm';
+ $('housing').textContent=fmt(model.mx_body_mm)+' mm';
+ $('slot').textContent=fmt(model.insertion_mm,3)+' mm';
+ $('stabs').style.display=k?'flex':'none';if(k)$('span').textContent=fmt(model.mount_x_mm[2]*2,1)+' mm';
+ $('stl').href='https://github.com/cnmoro/YLO-Keycap-Profile/blob/main/stl/'+model.name+'.stl';
+ $('stl').textContent='Abrir '+model.name+'.stl no GitHub ↗';
+ [...$('size').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(pack.keys[i]===model)));
+ draw();
+}
+function draw(){
+ const down=Math.max(pos,0);
+ if(cap){cap.position.z=11.75-pos;stem.position.z=-down;jacket.position.z=-Math.max(0,down-1.5)}
+ for(const m of followers)m.position.z=all?11.75-pos:-down;
+ if(wire){
+   const [p,a]=bar,y=a[1]-p[1],z=a[2]-p[2];
+   wire.rotation.x=Math.asin((z-down)/Math.hypot(y,z))-Math.atan2(z,y);
+   const pivot=new T.Vector3(...p);
+   wire.position.copy(pivot.clone().sub(pivot.applyQuaternion(wire.quaternion)));
+ }
+ const aspect=stage.clientWidth/stage.clientHeight;
+ const height=(all?Math.max(163,340/aspect):Math.max(44,(model.size_mm[0]+12)*1.13/aspect))/zoom;
+ camera.left=-height*aspect/2;camera.right=-camera.left;camera.top=height/2;camera.bottom=-height/2;
+ camera.updateProjectionMatrix();
+ const cz=all?15:11.6;
+ camera.position.set(480*Math.sin(yaw)*Math.cos(tilt),-480*Math.cos(yaw)*Math.cos(tilt),cz+480*Math.sin(tilt));
+ camera.lookAt(0,0,cz);renderer.render(scene,camera);
+ $('phase').textContent=pos<-.001?'Até o encaixe':pos<.001?'Em repouso':pos>3.999?'Fim do curso':'Pressão';
+ $('measure').textContent=fmt(Math.abs(pos))+' mm';
+ $('live').textContent=pos<0?'—':fmt(model.gaps[Math.round(10*down)])+' mm';
+ $('seat').textContent=pos<-.001?'Encaixar':'Separar';
+ $('press').textContent=pos>.001?'Soltar':'Pressionar';
+ $('travel').value=pos;
+}
+function stop(){cancelAnimationFrame(anim);anim=0;$('cycle').textContent='▷  Simular ciclo completo'}
+function move(seq){
+ stop();
+ let start=performance.now(),a=pos;
+ $('cycle').textContent='Ⅱ  Pausar';
+ function frame(now){
+   let [b,d]=seq[0],p=Math.min(1,(now-start)/d);
+   pos=a+(b-a)*p*p*(3-2*p);draw();
+   if(p>=1){seq.shift();a=b;start=now}
+   if(seq.length)anim=requestAnimationFrame(frame);else stop()
+ }
+ anim=requestAnimationFrame(frame);
+}
+for(const key of pack.keys){
+ const b=document.createElement('button');b.textContent=key.u+'U';b.onclick=()=>{stop();model=key;zoom=1;build()};$('size').append(b)
+}
+$('seat').onclick=()=>move(pos<0?[[0,750]]:[[0,200],[-8,750]]);
+$('press').onclick=()=>move(pos<0?[[0,660],[0,240],[4,580]]:[[pos>.001?0:4,550]]);
+$('cycle').onclick=()=>anim?stop():move([[-8,720],[-8,300],[0,1250],[0,470],[4,800],[4,460],[0,670]]);
+$('travel').oninput=e=>{stop();pos=+e.target.value;draw()};
+$('cut').onclick=()=>{all=false;cut=!cut;if(cut){yaw=.12;tilt=.1;zoom=1}else home();build()};
+$('all').onclick=()=>{all=!all;cut=false;home();build()};
+$('front').onclick=()=>{yaw=0;tilt=0;zoom=1;draw()};
+$('reset').onclick=()=>{cut=false;home();build()};
+let last=null;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(!last)return;yaw-=(e.clientX-last[0])*.009;tilt=Math.max(-1.56,Math.min(1.56,tilt+(e.clientY-last[1])*.009));last=[e.clientX,e.clientY];draw()};
+canvas.onlostpointercapture=()=>last=null;
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(5,Math.max(.4,zoom*Math.exp(-e.deltaY*.001)));draw()};
+const resize=()=>{renderer.setSize(stage.clientWidth,stage.clientHeight,false);draw()};
+build();resize();new ResizeObserver(resize).observe(stage);$('status').textContent='';
+} catch(e){$('status').textContent='Falha ao abrir o modelo. Use um navegador atualizado com WebGL 2. '+e.message;console.error(e)}
+</script>
+</body>
+</html>
