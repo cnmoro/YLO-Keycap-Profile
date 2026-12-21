@@ -1,0 +1,277 @@
+{
+  "bar": "YLO-6.25U.stl",
+  "sha256": "6568ad340f0e51bbce05fe82cdb8eead165687afefd2d2f425d9df017de29e80",
+  "reference": "Stabilizer_Cherry_MX_6.25u.stp",
+  "reference_sha256": "485a61f7da35a282389ecad2f72adc7f9e89424b0347934c3e664984ef612c66",
+  "seat_mm": 11.75,
+  "description": "Independent rigid probes. Zero means contact. Null means not evaluated. Offsets are magnitudes in negative then positive direction. Return retraces the same poses.",
+  "pin_contact_offsets_mm": {
+    "x": [
+      0.0693,
+      0.0693
+    ],
+    "y": [
+      0.0257,
+      0.0257
+    ]
+  },
+  "slider_contact_x_at_bottom_mm": [
+    0.4,
+    0.2
+  ],
+  "housing_lift_vs_bottom_gap_mm": {
+    "0.00": 0.5,
+    "0.25": 0.25,
+    "0.49": 0.01,
+    "0.50": 0.0,
+    "0.60": 0.0
+  },
+  "poses": [
+    {
+      "down_mm": 0.0,
+      "cap_housing_mm": 4.5,
+      "cap_wire_mm": 3.404279,
+      "slider_guide_mm": 0.0
+    },
+    {
+      "down_mm": 0.1,
+      "cap_housing_mm": 4.4,
+      "cap_wire_mm": 3.395897,
+      "slider_guide_mm": 0.1
+    },
+    {
+      "down_mm": 0.2,
+      "cap_housing_mm": 4.3,
+      "cap_wire_mm": 3.387689,
+      "slider_guide_mm": 0.2
+    },
+    {
+      "down_mm": 0.3,
+      "cap_housing_mm": 4.2,
+      "cap_wire_mm": 3.379653,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 0.4,
+      "cap_housing_mm": 4.1,
+      "cap_wire_mm": 3.371786,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 0.5,
+      "cap_housing_mm": 4.0,
+      "cap_wire_mm": 3.364086,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 0.6,
+      "cap_housing_mm": 3.9,
+      "cap_wire_mm": 3.347122,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 0.7,
+      "cap_housing_mm": 3.8,
+      "cap_wire_mm": 3.328785,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 0.8,
+      "cap_housing_mm": 3.7,
+      "cap_wire_mm": 3.311815,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 0.9,
+      "cap_housing_mm": 3.6,
+      "cap_wire_mm": 3.296166,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.0,
+      "cap_housing_mm": 3.5,
+      "cap_wire_mm": 3.281788,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.1,
+      "cap_housing_mm": 3.4,
+      "cap_wire_mm": 3.268636,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.2,
+      "cap_housing_mm": 3.3,
+      "cap_wire_mm": 3.256663,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.3,
+      "cap_housing_mm": 3.2,
+      "cap_wire_mm": 3.24582,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.4,
+      "cap_housing_mm": 3.1,
+      "cap_wire_mm": 3.236062,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.5,
+      "cap_housing_mm": 3.0,
+      "cap_wire_mm": 3.227342,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.6,
+      "cap_housing_mm": 2.9,
+      "cap_wire_mm": 3.219615,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.7,
+      "cap_housing_mm": 2.8,
+      "cap_wire_mm": 3.212835,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.8,
+      "cap_housing_mm": 2.7,
+      "cap_wire_mm": 3.206869,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 1.9,
+      "cap_housing_mm": 2.6,
+      "cap_wire_mm": 3.201144,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.0,
+      "cap_housing_mm": 2.5,
+      "cap_wire_mm": 3.195564,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.1,
+      "cap_housing_mm": 2.4,
+      "cap_wire_mm": 3.190125,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.2,
+      "cap_housing_mm": 2.3,
+      "cap_wire_mm": 3.184829,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.3,
+      "cap_housing_mm": 2.2,
+      "cap_wire_mm": 3.179672,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.4,
+      "cap_housing_mm": 2.1,
+      "cap_wire_mm": 3.174654,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.5,
+      "cap_housing_mm": 2.0,
+      "cap_wire_mm": 3.169775,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.6,
+      "cap_housing_mm": 1.9,
+      "cap_wire_mm": 3.165032,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.7,
+      "cap_housing_mm": 1.8,
+      "cap_wire_mm": 3.160425,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.8,
+      "cap_housing_mm": 1.7,
+      "cap_wire_mm": 3.155953,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 2.9,
+      "cap_housing_mm": 1.6,
+      "cap_wire_mm": 3.151615,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.0,
+      "cap_housing_mm": 1.5,
+      "cap_wire_mm": 3.147411,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.1,
+      "cap_housing_mm": 1.4,
+      "cap_wire_mm": 3.143343,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.2,
+      "cap_housing_mm": 1.3,
+      "cap_wire_mm": 3.139657,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.3,
+      "cap_housing_mm": 1.2,
+      "cap_wire_mm": 3.136469,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.4,
+      "cap_housing_mm": 1.1,
+      "cap_wire_mm": 3.133749,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.5,
+      "cap_housing_mm": 1.0,
+      "cap_wire_mm": 3.131469,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.6,
+      "cap_housing_mm": 0.9,
+      "cap_wire_mm": 3.129599,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.7,
+      "cap_housing_mm": 0.8,
+      "cap_wire_mm": 3.128114,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.8,
+      "cap_housing_mm": 0.7,
+      "cap_wire_mm": 3.126985,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 3.9,
+      "cap_housing_mm": 0.6,
+      "cap_wire_mm": 3.126189,
+      "slider_guide_mm": 0.200001
+    },
+    {
+      "down_mm": 4.0,
+      "cap_housing_mm": 0.5,
+      "cap_wire_mm": 3.125699,
+      "slider_guide_mm": 0.200001
+    }
+  ]
+}

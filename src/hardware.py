@@ -18,7 +18,7 @@ SEAT = 11.75
 STROKE = 4.0
 
 
-def tessellate(k, path):
+def tessellate(k, path, *, directory=CACHE):
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
     from OCP.IFSelect import IFSelect_RetDone
     from OCP.STEPControl import STEPControl_Reader
@@ -38,7 +38,7 @@ def tessellate(k, path):
             BRepMesh_IncrementalMesh(solid, 0.003, False, 0.075, False).Perform()
             w = StlAPI_Writer()
             w.ASCIIMode = False
-            assert w.Write(solid, str(CACHE / f"cad{k}_{idx}.stl"))
+            assert w.Write(solid, str(directory / f"cad{k}_{idx}.stl"))
         idx += 1
         exp.Next()
     assert idx == (7 if k == 0 else 5)

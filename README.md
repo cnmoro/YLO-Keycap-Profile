@@ -113,6 +113,14 @@ Collision checks use the full meshes. The viewer displays simplified geometry an
 
 Compatibility with Choc, MX Low Profile, shrouded stems and boards with protruding LEDs remains untested.
 
+### If the spacebar sticks
+
+If the original spacebar returns freely and the YLO bar works on the center switch alone, check the two side sockets before forcing the bar down. Look for support residue, a bowed bar and uneven seating. A tight socket can pull a slider sideways if the centers do not line up.
+
+At 3.6 mm travel the 6.25U clears the fixed housing by **0.48 mm** on a [plate-mounted reference](docs/spacebar-plate.json) and **0.90 mm** on the [KiSwitch reference](docs/spacebar-fit.json). These are rigid geometry checks. They cannot predict friction or spring return on a particular keyboard.
+
+**Printing at 0.20 mm?** With the rear edge down, fixed layers narrowed one arm of each cross to 1.20 mm in our slice. Making four layers 0.15 mm moved the layer boundaries and opened the same slot to 1.40 mm. See [the layer schedule and measurements](docs/VALIDACAO.md#barra-de-625u) before changing the stock 0.08 mm projects.
+
 ## Rebuild the files
 
 Install Python 3.12, [uv](https://github.com/astral-sh/uv) and the native [CodeSculpt 0.7.0 CLI](https://github.com/AmChuri/codesculpt/releases/tag/v0.7.0). Put `codesculpt` on your PATH. From the repository root, create the environment and install the dependencies, including Manifold.
@@ -127,6 +135,7 @@ Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `s
 ```sh
 python src/generate.py
 python src/verify.py
+python src/spacebar_fit.py
 python src/breakaway.py
 python -m unittest discover -s tests -v
 python src/bundle.py
@@ -135,6 +144,7 @@ python src/bundle.py
 - Generate a single width with `python src/generate.py 1.5`. The generator writes the eight standard sizes to `stl/` when run without arguments. Run `python src/breakaway.py` to regenerate all eight upright STLs with their bases.
 - Rebuild the three-plate 3MF and all individual projects with `python src/print_set.py --singles`. This uses the base-free STLs, the frame generator and the checked-in 1U process profile. Put Bambu Studio on your PATH or pass `--slicer` followed by the path to its executable. Omit `--singles` for just the complete set.
 - The motion checks use the included STEP models. The first viewer build downloads Three.js 0.180.0 and verifies its SHA-256 checksum. The resulting HTML works offline.
+- For the optional plate-mounted spacebar check, follow the [reference instructions](references/README.md#optional-plate-mounted-reference). To test another bare YLO spacebar use `python src/spacebar_fit.py --bar path/to/bar.stl --out build/trial.json`.
 - With Bambu Studio installed, run `python src/slice_check.py` to reproduce the dish-up baseline. To reproduce the upright test, open the 3MF in Bambu Studio and slice the plate.
 - Render the keyboard image with `blender -b --factory-startup -P src/render.py -- 2400` using Blender 5.2. Temporary files go in `build/`.
 
