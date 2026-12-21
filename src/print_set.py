@@ -37,6 +37,27 @@ WIDE = [
 SETTINGS = "Metadata/project_settings.config"
 MODEL_CONFIG = "Metadata/model_settings.config"
 MODEL = "3D/3dmodel.model"
+HEIGHTS = "Metadata/layer_heights_profile.txt"
+# B-MX, tested on the upright 18 mm body. These (Z, layer height) knots
+# shift the boundaries at the socket to 8.30 and 9.70 mm. Only model
+# layers 2, 3, 90 and 91 are 0.15 mm. The detachable frame stays at 0.20.
+MX_LAYERS = (
+    (0.00, 0.20),
+    (0.20, 0.20),
+    (0.21, 0.15),
+    (0.41, 0.15),
+    (0.48, 0.20),
+    (17.60, 0.20),
+    (17.68, 0.15),
+    (18.00, 0.15),
+)
+
+
+def layer_profiles(count):
+    # Bambu indexes the shared objects from 1, independently of their
+    # resource IDs. All instances of the same object inherit its profile.
+    curve = ";".join(f"{z:.6f};{h:.6f}" for z, h in MX_LAYERS)
+    return "".join(f"object_id={i}|{curve}\n" for i in range(1, count + 1)).encode()
 
 
 def placement(meshes):
@@ -91,6 +112,14 @@ def print_settings(template):
         "brim_type": "no_brim",
         "brim_width": "0",
         "min_bead_width": "70%",
+        "initial_layer_print_height": "0.2",
+        "layer_height": "0.2",
+        # The support starts on the lower inside edge of the upright key.
+        # Give that interface more clearance without moving its upper face.
+        "support_bottom_z_distance": "0.24",
+        "support_top_z_distance": "0.16",
+        "support_interface_bottom_layers": "2",
+        "support_interface_top_layers": "3",
         # The upright dish is an outer wall. Deposit it before the adjacent
         # inner wall, as in the black PLA 1U comparison (sample B).
         "wall_sequence": "outer wall/inner wall",
@@ -190,6 +219,7 @@ def source_project(template, dest, meshes, single=None):
         out.writestr("[Content_Types].xml", base.read("[Content_Types].xml"))
         settings = print_settings(base)
         out.writestr(SETTINGS, json.dumps(settings))
+        out.writestr(HEIGHTS, layer_profiles(len(groups)))
         out.writestr(
             "_rels/.rels",
             '<?xml version="1.0" encoding="UTF-8"?>'
@@ -222,6 +252,9 @@ def build(template, target, slicer, meshes, single=None):
         )
         with ZipFile(native) as project, ZipFile(template) as sample:
             config = ET.fromstring(project.read(MODEL_CONFIG))
+            assert project.read(HEIGHTS) == layer_profiles(
+                len(config.findall("object"))
+            )
             assert [
                 len(p.findall("model_instance")) for p in config.findall("plate")
             ] == ([23, 23, 15] if single is None else [1])

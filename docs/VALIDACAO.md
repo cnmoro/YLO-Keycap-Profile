@@ -69,6 +69,12 @@ object_id=1|0.000000;0.200000;0.200000;0.200000;0.210000;0.150000;0.410000;0.150
 
 O braço do KiSwitch mede 1,30 mm nas amostras a ±1,90 mm. O braço da referência de plate é mais curto e mede 1,20 mm de espessura na região reta, a ±1,30 mm do centro. Nessa segunda posição as aberturas previstas também são de 1,20 e 1,40 mm. Portanto, no fatiamento fixo há interferência teórica no primeiro caso e falta de margem no segundo. A largura real depende também de fluxo, pontes e contração. É preciso testar o retorno físico sem forçar o encaixe.
 
+### Teste físico e perfil B-MX
+
+Imprimimos a barra de 6,25U em pé com PLA preto a 205 °C, bico de 0,4 mm e mesa SuperTack. A distância Z inferior do suporte passou de 0,16 para 0,24 mm na faixa de quase 113 mm sobre a borda interna. Mantivemos a distância Z superior de 0,16 mm, duas camadas de interface embaixo e três em cima. O suporte normal saiu com facilidade. A barra voltou livremente nos estabilizadores do CIDOO QK61 V2 com a geometria original dos três encaixes. Como o teste combinou ajustes de fatiamento, ele não isola a causa do travamento anterior.
+
+Os oito projetos individuais e o conjunto de 61 teclas usam o perfil de altura variável acima, com uma linha por objeto compartilhado. As cópias públicas mantêm PLA genérico e PEI texturizado. No G-code do conjunto, as 61 peças apresentaram as 91 camadas previstas e a abertura de 1,40 mm nas amostras dos 71 encaixes. A primeira camada preservou as 218 linguetas. A verificação dos demais tamanhos com esse perfil foi feita no fatiador.
+
 ## Limites da simulação
 
 Os [STEP de referência](../references/README.md) são modelos comunitários. O Open CASCADE triangula as peças com deflexão linear de 0,003 mm e angular de 0,075 rad. Algumas faces pequenas dos STEP não geram triângulos, e algumas malhas de referência têm bordas abertas. O teste mede as superfícies disponíveis. As malhas completas dos oito STLs YLO passaram nos testes de fechamento. A simulação não cobre todas as revisões de fabricante, flambagem da barra, força fora do centro, acessórios da placa ou deformações do plástico.
