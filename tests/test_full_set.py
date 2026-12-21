@@ -41,6 +41,12 @@ class FullSet(unittest.TestCase):
             ):
                 self.assertEqual(self.settings[key], reference[key], key)
         self.assertEqual(self.settings["print_sequence"], "by layer")
+        self.assertEqual(self.settings["wall_sequence"], "outer wall/inner wall")
+        self.assertIn(
+            "wall_sequence", self.settings["different_settings_to_system"][0].split(";")
+        )
+        for override in self.config.iterfind(".//metadata[@key='wall_sequence']"):
+            self.assertEqual(override.get("value"), "outer wall/inner wall")
 
     def test_instances_and_socket_blockers(self):
         units = {label(u): u for u in UNITS}

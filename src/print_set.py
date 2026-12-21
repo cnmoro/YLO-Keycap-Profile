@@ -87,7 +87,14 @@ def print_settings(template):
     settings = json.loads(template.read(SETTINGS))
     # Use two narrower, continuous paths around the thin outer ends of
     # the MX cross. Do not resize the socket or move the seam off the skirt.
-    overrides = {"brim_type": "no_brim", "brim_width": "0", "min_bead_width": "70%"}
+    overrides = {
+        "brim_type": "no_brim",
+        "brim_width": "0",
+        "min_bead_width": "70%",
+        # The upright dish is an outer wall. Deposit it before the adjacent
+        # inner wall, as in the black PLA 1U comparison (sample B).
+        "wall_sequence": "outer wall/inner wall",
+    }
     settings.update(overrides)
     modified = settings["different_settings_to_system"]
     modified[0] = ";".join(sorted(set(modified[0].split(";")) | overrides.keys()))
@@ -222,6 +229,7 @@ def build(template, target, slicer, meshes, single=None):
             assert original["printer_settings_id"] == "Bambu Lab A1 mini 0.4 nozzle"
             assert original["print_sequence"] == "by layer"
             assert original["wall_generator"] == "arachne"
+            assert original["wall_sequence"] == "outer wall/inner wall"
             assert original["initial_layer_print_height"] == "0.2"
             assert "brim_type" in original["different_settings_to_system"][0].split(";")
             settings = json.loads(project.read(SETTINGS))

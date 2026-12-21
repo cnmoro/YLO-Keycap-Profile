@@ -53,6 +53,8 @@ Test one key on a spare switch. Check gentle insertion, retention, full travel a
 
 ### Bambu Studio settings
 
+**Wall order is Outer/Inner in all nine projects.** The upright dish prints as an outer wall. In a paired 1U test with black PLA at 205 °C, sample B printed the outer wall first and had a clean reflection over the MX socket. The inner-first sample showed the socket outline. The comparison used a 0.4 mm nozzle and a mostly 0.20 mm variable layer profile. The public files retain the 0.08 mm process, Generic PLA and textured PEI. For an STL import, set wall order in the slicer. STL files only store geometry.
+
 | Setting | Value |
 |---|---|
 | Printer and plate | Bambu Lab A1 mini, 0.4 mm nozzle, textured PEI |
@@ -60,12 +62,13 @@ Test one key on a spare switch. Check gentle insertion, retention, full travel a
 | First layer | 0.20 mm high, 0.50 mm line width, 15 mm/s walls, 20 mm/s infill |
 | Remaining layers | 0.08 mm |
 | Walls | Arachne, 70% minimum wall width, 3 loops, 24 mm/s outer wall |
+| Order of walls | Outer/Inner (sample B) |
 | Seam | Back |
 | Supports | Normal (auto), Snug, 25° threshold, MX socket blocked |
 | Support interface | 3 top layers, 0.16 mm top Z distance, 0.32 mm XY clearance |
 | Adhesion | Built-in breakaway base, slicer brim disabled |
 
-The public 3MF projects use Generic PLA and textured PEI. For a single 1U, Bambu Studio estimated **1.50 g and about 43 minutes** including preparation. The projects are editable and contain no sliced G-code.
+For a single 1U, Bambu Studio estimated **1.50 g and about 42 minutes** including preparation. The projects are editable and contain no sliced G-code.
 
 If the fit needs tuning, adjust `socket()` in [the generator](src/generate.py). Scaling the entire key changes the stabilizer spacing and the thickness of the base.
 
@@ -75,12 +78,12 @@ Open the [three-plate A1 mini project](print/YLO-ANSI60-A1-mini-PLA.3mf), select
 
 | Plate | Contents | Estimated PLA | Estimated time |
 |---|---|---:|---:|
-| 1 | 23 × 1U | 32.94 g | 9 h 27 min |
-| 2 | 23 × 1U | 32.94 g | 9 h 22 min |
-| 3 | 15 wider keys, including the 6.25U spacebar | 40.10 g | 10 h 05 min |
-| **Total** | **61 keys** | **≈106 g** | **28 h 54 min** |
+| 1 | 23 × 1U | 32.94 g | 9 h 02 min |
+| 2 | 23 × 1U | 32.94 g | 8 h 58 min |
+| 3 | 15 wider keys, including the 6.25U spacebar | 40.10 g | 9 h 54 min |
+| **Total** | **61 keys** | **≈106 g** | **27 h 54 min** |
 
-Bambu Studio 2.9.1.70 preserved all 218 tabs in the sliced first layers. The closest frames were about 10.5 mm apart. The outermost extrusion paths for the keys, bases and supports stayed 12.4 mm from the plate edges or farther. All 61 switch openings, 10 stabilizer openings and central dishes were clear of support paths. Check the preview again if you rearrange parts or switch profiles.
+Bambu Studio 2.9.1.70 preserved all 218 tabs in the sliced first layers. Across 81 model layers through the center of each of the 61 dishes, the outer wall printed before the adjacent inner wall. The closest frames were about 10.5 mm apart. The outermost extrusion paths for the keys, bases and supports stayed 12.4 mm from the plate edges or farther. All 61 switch openings, 10 stabilizer openings and central dishes were clear of support paths. Check the preview again if you rearrange parts or switch profiles.
 
 ## Choose the sizes
 

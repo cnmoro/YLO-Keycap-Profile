@@ -73,6 +73,10 @@ class Breakaway(unittest.TestCase):
                 config = json.loads(z.read(SETTINGS))
                 self.assertEqual(config, reference)
                 self.assertEqual(config["brim_type"], "no_brim")
+                self.assertEqual(config["wall_sequence"], "outer wall/inner wall")
+                self.assertIn(
+                    "wall_sequence", config["different_settings_to_system"][0].split(";")
+                )
                 self.assertEqual(
                     config["filament_settings_id"], ["Generic PLA @BBL A1M"]
                 )
@@ -82,6 +86,8 @@ class Breakaway(unittest.TestCase):
                 self.assertEqual(transform[:9], [-1, 0, 0, 0, 0, -1, 0, -1, 0])
                 self.assertAlmostEqual(transform[11], 9)
                 metadata = ET.fromstring(z.read(MODEL_CONFIG))
+                for override in metadata.iterfind(".//metadata[@key='wall_sequence']"):
+                    self.assertEqual(override.get("value"), "outer wall/inner wall")
                 (obj,) = metadata.findall("object")
                 self.assertEqual(
                     obj.find("metadata[@key='name']").get("value"), label(u)
