@@ -12,6 +12,24 @@ The **Y** traces the two rear shoulders and the rounded front of the key. **LO**
 
 The 1U key has a smooth, continuous dish with a central contact area 12.3 mm in diameter. The three points shape the rim, leaving the finger pad free of ridges. Underneath, each socket blends into the roof with a rounded transition and no radial ribs. Wider keys extend the center of the dish while preserving the curves at both ends.
 
+## YLO Thick R3 (new option)
+
+Choose **Thick R3** for thicker walls and a thicker roof under the dish. A curved, removable base holds the rear edge 0.80 mm above the plate to reduce flattening. Narrow side tabs connect the key to the base. Each connection measures 0.86 mm across and spans two 0.08 mm layers. The 6.25U spacebar uses a 2.30 mm long grip section with a 1.17 mm opening in each stabilizer socket.
+
+| R3 project | Contents |
+| --- | --- |
+| [Try a 1U](YLO-Thick-R3/YLO-1U-R3.3mf) | One blank key |
+| [Try the spacebar](YLO-Thick-R3/YLO-6.25U-R3.3mf) | One 6.25U bar |
+| [Print the five stabilized keys](YLO-Thick-R3/YLO-Estabilizadores-R3.3mf) | Backspace, Enter, both Shifts and Space on one plate |
+| [Print the full ANSI 60% set](YLO-Thick-R3/YLO-ANSI60-R3.3mf) | 61 keys on three plates |
+| [Browse all eight sizes](YLO-Thick-R3/) | Individual 3MF projects and [bare STLs](YLO-Thick-R3/stl/) |
+
+Open the 3MF as a project in Bambu Studio. The preset uses an A1 mini, a 0.4 mm nozzle, a Cool Plate SuperTack and PLA at 205 °C. Keep the orientation, variable layers and support blockers. Leave brim off. After cooling, hold the skirt and peel the base away one tab at a time.
+
+**Test status.** All ten R3 projects passed slicing checks. The latest thin tabs still need physical testing. Try a single key before printing the full set.
+
+The original YLO profile remains available. The frame instructions, estimates and rebuild steps below cover the original profile.
+
 ## Breakaway base
 
 Each [upright print file](print/) includes a **0.20 mm U-shaped frame**. It prints in the first layer and meets the bottom chamfer through narrow **0.86 mm tabs** on the socket side. The rear edge rests directly on the plate.
